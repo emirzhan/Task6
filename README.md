@@ -21,8 +21,14 @@ Museboard is a no-login collaborative drawing board built with ASP.NET Core, nat
 dotnet run
 ```
 
-Open the printed localhost URL in two browser windows with different nicknames to test realtime collaboration.
+Open the printed localhost URL http://localhost:5000 in two browser windows with different nicknames to test realtime collaboration.
 
-## Deploy
+## Deploy to Render
 
-This project has no external package dependencies beyond the ASP.NET Core shared framework. It targets `.NET 8` and can be deployed to any standard ASP.NET Core host.
+1. Push this folder to a GitHub repository.
+2. In Render, choose **New** -> **Web Service** and connect the repository.
+3. Select **Docker** as the runtime/language. Render will use the root `Dockerfile`.
+4. Keep the Free plan for a demo, or use a paid instance with a persistent disk for long-lived drawing storage.
+5. Click **Deploy**. Render will give you a public `https://*.onrender.com` URL.
+
+The app reads Render's `PORT` environment variable automatically. If you add a persistent disk, mount it at `/app/Data` so `Data/boards.json` survives restarts and redeploys.

@@ -1,0 +1,10 @@
+bin/
+obj/
+.git/
+.vs/
+.vscode/
+Data/boards.json
+Data/*.tmp
+run-url-check.*
+*.user
+README.md
