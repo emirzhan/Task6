@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4ecdc">
+    <title>Museboard | Collaborative drawing boards</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="shell">
+        <section id="lobbyView" class="view lobby-view">
+            <header class="topbar">
+                <button class="brand" id="homeButton" type="button" aria-label="Open board list">
+                    <span class="brand-mark">M</span>
+                    <span>
+                        <strong>Museboard</strong>
+                        <small>Realtime visual rooms</small>
+                    </span>
+                </button>
+                <div class="identity-pill">
+                    <span id="nicknameLabel">Guest</span>
+                    <button id="changeNicknameButton" type="button">Change</button>
+                </div>
+            </header>
+
+            <main class="lobby-hero">
+                <div class="hero-copy">
+                    <p class="eyebrow">Collaborative drawing without accounts</p>
+                    <h1>Sketch, explain, and decide together in one lively canvas.</h1>
+                    <p class="hero-text">Create a board, invite teammates by link or title, and watch ideas appear live with persistent pages, thumbnails, permissions, and export-ready artwork.</p>
+                </div>
+
+                <form id="createBoardForm" class="create-card">
+                    <label for="boardNameInput">New board name</label>
+                    <div class="create-row">
+                        <input id="boardNameInput" name="name" type="text" maxlength="80" placeholder="Product launch moodboard" autocomplete="off">
+                        <button type="submit">Create board</button>
+                    </div>
+                    <p>Everyone can join instantly. The creator becomes the board owner.</p>
+                </form>
+            </main>
+
+            <section class="board-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Open studio</p>
+                        <h2>Boards</h2>
+                    </div>
+                    <div class="search-box">
+                        <input id="boardSearchInput" type="search" placeholder="Search boards">
+                    </div>
+                </div>
+                <div id="boardsGrid" class="boards-grid" aria-live="polite"></div>
+            </section>
+        </section>
+
+        <section id="boardView" class="view board-view hidden">
+            <aside class="pages-rail">
+                <button id="backToLobbyButton" class="back-button" type="button">Boards</button>
+                <div class="pages-heading">
+                    <span>Pages</span>
+                    <button id="addPageButton" type="button" title="Add page">+</button>
+                </div>
+                <div id="pagesList" class="pages-list"></div>
+            </aside>
+
+            <main class="studio">
+                <div class="studio-toolbar">
+                    <div class="board-title-block">
+                        <p id="activeBoardMeta" class="eyebrow">Realtime board</p>
+                        <h2 id="activeBoardTitle">Untitled board</h2>
+                    </div>
+
+                    <div class="tool-group" role="toolbar" aria-label="Drawing tools">
+                        <button class="tool-button active" data-tool="pen" type="button">Pen</button>
+                        <button class="tool-button" data-tool="line" type="button">Line</button>
+                        <button class="tool-button" data-tool="rectangle" type="button">Rect</button>
+                        <button class="tool-button" data-tool="circle" type="button">Circle</button>
+                        <button class="tool-button" data-tool="text" type="button">Text</button>
+                        <button class="tool-button" data-tool="eraser" type="button">Erase</button>
+                    </div>
+
+                    <div class="tool-controls">
+                        <label class="color-control" title="Stroke color">
+                            <span>Stroke</span>
+                            <input id="strokeColorInput" type="color" value="#10231f">
+                        </label>
+                        <label class="color-control" title="Fill color">
+                            <span>Fill</span>
+                            <input id="fillColorInput" type="color" value="#f7bd5b">
+                        </label>
+                        <label class="range-control">
+                            <span>Size</span>
+                            <input id="strokeWidthInput" type="range" min="1" max="28" value="5">
+                        </label>
+                    </div>
+
+                    <div class="action-group">
+                        <button id="zoomOutButton" type="button">-</button>
+                        <span id="zoomLabel">100%</span>
+                        <button id="zoomInButton" type="button">+</button>
+                        <button id="permissionsButton" type="button">Access</button>
+                        <button id="exportButton" class="primary-action" type="button">Export JPEG</button>
+                    </div>
+                </div>
+
+                <div class="presence-strip">
+                    <div id="presenceList" class="presence-list"></div>
+                    <div id="statusLabel" class="status-label">Connecting...</div>
+                </div>
+
+                <div id="canvasViewport" class="canvas-viewport">
+                    <div id="canvasStage" class="canvas-stage">
+                        <canvas id="boardCanvas"></canvas>
+                    </div>
+                </div>
+            </main>
+
+            <aside id="permissionsPanel" class="permissions-panel hidden" aria-label="Permissions panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Soft permissions</p>
+                        <h3>Board access</h3>
+                    </div>
+                    <button id="closePermissionsButton" type="button">Close</button>
+                </div>
+                <p class="panel-note">No login is required, so permissions are nickname-based. Use them to guide collaboration during a session.</p>
+                <div id="membersList" class="members-list"></div>
+                <form id="permissionForm" class="permission-form">
+                    <input id="permissionNicknameInput" type="text" placeholder="Nickname" maxlength="32">
+                    <select id="permissionRoleInput">
+                        <option value="Viewer">Viewer</option>
+                        <option value="Editor">Editor</option>
+                        <option value="Curator">Curator</option>
+                        <option value="Owner">Owner</option>
+                    </select>
+                    <button type="submit">Apply</button>
+                </form>
+            </aside>
+        </section>
+    </div>
+
+    <dialog id="nicknameDialog" class="nickname-dialog">
+        <form id="nicknameForm" method="dialog">
+            <span class="brand-mark dialog-mark">M</span>
+            <h2>Choose your studio name</h2>
+            <p>No registration needed. This name appears next to your drawings and powers soft permissions.</p>
+            <input id="nicknameInput" type="text" maxlength="32" placeholder="Ada Lovelace" autocomplete="off" required>
+            <button type="submit">Enter Museboard</button>
+        </form>
+    </dialog>
+
+    <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+    <script src="/app.js" defer></script>
+</body>
+</html>

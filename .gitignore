@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+.vscode/
+Data/boards.json
+Data/*.tmp
+*.user
